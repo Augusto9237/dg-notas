@@ -111,6 +111,11 @@ enum StatusMentoria {
   REALIZADA
 }
 
+enum TipoVideoaula {
+  GRAVADA
+  AO_VIVO
+}
+
 model DiaSemana {
   id        Int      @id @default(autoincrement())
   dia       Int
@@ -201,6 +206,8 @@ model Videoaula {
   professorId  String?
   professor    User?    @relation("VideoaulasProfessor", fields: [professorId], references: [id])
   tags         String[]
+  tipo         TipoVideoaula @default(GRAVADA)
+  urlMaterial  String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

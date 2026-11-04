@@ -19,6 +19,8 @@
     "hooks": "@/hooks"
   },
   "registries": {
-    "@kibo-ui": "https://www.kibo-ui.com/r/{name}.json"
+    "@kibo-ui": "https://www.kibo-ui.com/r/{name}.json",
+    "@uploadcn": "https://uploadcn.dev/r/{style}/{name}.json",
+    "@better-upload": "https://better-upload.com/r/{name}.json"
   }
 }

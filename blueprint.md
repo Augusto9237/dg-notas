@@ -287,3 +287,107 @@ Declarar na rota `/api/modulos` a tipagem Zod das videoaulas retornadas pelo Pri
 1. Definir o schema de resposta da videoaula com os campos escalares e tipos correspondentes ao Prisma.
 2. Aplicar esse schema à lista de videoaulas incluída na resposta dos módulos.
 3. Validar o type-check e a formatação do diff.
+
+## Plano de Desenvolvimento Atual: Aprimoramento do Loading da Página de Videoaulas (Membro)
+
+### Objetivo
+Aprimorar o componente de loading (`CarregandoAulas`) em `app/membro/aulas/page.tsx` para reproduzir com fidelidade o layout real da página renderizada por `components/lista-cards-videoaulas.tsx` e `components/card-videoaula.tsx`. Isso elimina Cumulative Layout Shift (CLS) e inconsistências visuais durante o carregamento inicial e transições.
+
+### Passos
+1. Criar e exportar o componente `CardVideoaulaSkeleton` em `components/card-videoaula.tsx`, espelhando a estrutura do card horizontal (miniatura responsiva, metadados/títulos e status/botão de ação).
+2. Atualizar o estado de loading intermediário em `components/lista-cards-videoaulas.tsx` para usar `CardVideoaulaSkeleton` em vez do grid antigo de 3 colunas verticais.
+3. Atualizar a função `CarregandoAulas` em `app/membro/aulas/page.tsx` para replicar exatamente o cabeçalho (`header`), os botões de filtros por categoria em pílulas, o contador de aulas, a lista vertical com `CardVideoaulaSkeleton` e a barra de navegação inferior (`NavegacaoMembro`).
+4. Validar tipos e sintaxe com linter e type-checker do TypeScript.
+
+## Plano de Desenvolvimento Atual: Relação entre Videoaula e Exercício
+
+### Objetivo
+Definir a relação 1:1 opcional entre `Videoaula` e `Exercicio`, garantindo que uma videoaula tenha no máximo um exercício.
+
+### Passos
+1. Adicionar a relação inversa de `Exercicio` para `Videoaula` e tornar `videoaulaId` único.
+2. Validar o schema Prisma.
+
+## Plano de Desenvolvimento Atual: Correção da Validação do Select de Módulo
+
+### Objetivo
+Garantir que o Select do módulo forneça um ID numérico ao React Hook Form, valide a seleção e apresente o erro junto ao campo, permitindo que o formulário chame sua função de envio.
+
+### Passos concluídos
+- [x] Converter o valor selecionado para número e controlar o valor exibido pelo formulário.
+- [x] Exigir um ID inteiro positivo e associar o controle e a mensagem de validação ao Select.
+- [x] Disponibilizar os módulos também nos formulários de edição da tabela.
+- [x] Executar o type-check; restam erros em `actions/videoaulas.ts` e `components/formulario-esqueceu-senha.tsx`, fora do componente alterado.
+
+## Plano de Desenvolvimento Atual: Criação Opcional de Exercício na Videoaula
+
+### Objetivo
+Permitir criar um exercício vinculado à nova videoaula no mesmo formulário, salvando os dados do exercício junto com a aula e mostrando o título, enunciado e nota máxima no envio do aluno.
+
+### Passos concluídos
+- [x] Incluir campos opcionais de exercício no formulário de criação, com validação condicional.
+- [x] Salvar videoaula e exercício em uma única operação Prisma, preenchendo duração e miniatura a partir do vídeo enviado.
+- [x] Exibir os dados do exercício nos fluxos de aula do aluno.
+- [x] Substituir o checkbox por um painel Collapsible para abrir e recolher os campos opcionais do exercício.
+- [x] Executar o type-check; o único erro restante está em `components/formulario-esqueceu-senha.tsx`, sem relação com esta alteração. O ESLint não inicia devido a erro circular na configuração existente.
+
+## Plano de Desenvolvimento Atual: Criar ou Editar Exercício pela Edição da Videoaula
+
+### Objetivo
+Permitir gerenciar o exercício diretamente no formulário de edição da videoaula: criar um exercício caso ainda não exista ou atualizar os dados do exercício existente.
+
+### Passos concluídos
+- [x] Carregar a relação opcional do exercício na lista de videoaulas usada pela tabela administrativa.
+- [x] Inicializar e validar os campos do Collapsible conforme a existência de exercício e enviar os dados na edição da videoaula.
+- [x] Implementar upsert transacional no Prisma para criar ou atualizar o exercício.
+- [x] Executar o type-check; segue apenas o erro preexistente `authClient.forgetPassword` em `components/formulario-esqueceu-senha.tsx`.
+
+## Ajuste de UX: Adicionar ou Editar Exercício no Formulário
+
+- [x] Diferenciar o estado sem exercício (ação “Adicionar exercício”) do estado com exercício cadastrado (ação “Editar exercício”).
+- [x] Pré-carregar os dados cadastrados, permitir revisão e atualização, e exibir uma confirmação apropriada para criação ou edição.
+
+## Plano de Desenvolvimento Atual: Correção da Dependência Floating UI
+
+### Objetivo
+Resolver o erro de build causado pela ausência de `@floating-ui/react-dom`, dependência importada pelo Popper do Radix UI.
+
+### Passos concluídos
+- [x] Adicionar `@floating-ui/react-dom` às dependências e atualizar os lockfiles npm e Yarn.
+- [x] Confirmar que o pacote é resolvido e utilizado pelo `@radix-ui/react-popper`.
+- [x] Confirmar que a compilação Next.js passa do erro de módulo ausente; a build para depois no erro TypeScript preexistente `authClient.forgetPassword` em `components/formulario-esqueceu-senha.tsx`.
+
+## Plano de Desenvolvimento Atual: Restrição de Tipos de Imagem na Thumbnail da Videoaula
+
+### Objetivo
+Restringir o upload de thumbnail no formulário de videoaula (`components/formulario-videoaula.tsx`) para aceitar imagens nos formatos `.png`, `.jpg` (e `.jpeg`).
+
+### Passos concluídos
+- [x] Configurar a propriedade `accept` no componente `<UploadMorphButton>` para aceitar imagens dos tipos `.png`, `.jpg` e `.jpeg`.
+- [x] Validar a integridade e sintaxe do componente `FormularioVideoaula`.
+- [x] Atualizar o status dos passos concluídos no blueprint.
+
+## Plano de Desenvolvimento Atual: Correção de Tipagem de `item.result` no Callback de Thumbnail
+
+### Objetivo
+Explicar e corrigir o erro de TypeScript `'item.result' is possibly 'undefined'` no callback `onSuccess` do `<UploadMorphButton>` em `components/formulario-videoaula.tsx`, garantindo estreitamento seguro de tipos e armazenamento correto da thumbnail e de seu preview.
+
+### Passos concluídos
+- [x] Implementar verificação de guarda (`if (!item.result) return`) no callback `onSuccess`.
+- [x] Conectar os dados da miniatura aos estados de `thumbnail` e preview (`visualizarThumbnail`), corrigindo a propriedade `poster` do vídeo.
+- [x] Atualizar o envio para utilizar a thumbnail personalizada enviada pelo usuário quando disponível.
+- [x] Validar a sintaxe e compilação do componente.
+- [x] Registrar a conclusão das etapas no blueprint.
+
+## Plano de Desenvolvimento Atual: Upload e Envio de Material Complementar (.pdf) no Formulário de Videoaula
+
+### Objetivo
+Implementar a funcionalidade de carregamento (via Dropzone aceitando `.pdf`) e envio de arquivos de material complementar na criação/edição de videoaulas em `components/formulario-videoaula.tsx`, permitindo seleção, pré-visualização dos dados do PDF, remoção e envio assíncrono para o Cloudflare R2 com rastreamento de progresso.
+
+### Passos
+- [ ] Adicionar os estados de `material` e instância de upload com `useUploadR2` para o material complementar em `FormularioVideoaula`.
+- [ ] Configurar o componente `Dropzone` em `components/formulario-videoaula.tsx:L620-L645` com suporte a `application/pdf` (`.pdf`), estado vazio e card de visualização com nome, tamanho e botão de remoção.
+- [ ] Integrar o envio do material complementar para o Cloudflare R2 no manipulador `aoEnviar`.
+- [ ] Garantir o reset do estado do material no fechamento, cancelamento e submissão do formulário.
+- [ ] Validar a integridade de sintaxe e tipos do componente.
+- [ ] Atualizar o status dos passos no blueprint.

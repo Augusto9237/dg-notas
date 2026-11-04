@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { headers } from "next/headers";
-import type { Prisma } from "@/app/generated/prisma";
+import type { Prisma, TipoVideoaula } from "@/app/generated/prisma";
 import { TERMOS_CATEGORIAS_VIDEOAULA } from "@/lib/videoaula-categorias";
 import type { CategoriaVideoaula } from "@/lib/videoaula-categorias";
 
@@ -28,6 +28,8 @@ interface VideoaulaProps {
     titulo: string;
     descricao: string;
     urlVideo: string;
+    tipo: TipoVideoaula;
+    urlMaterial?: string;
 }
 
 interface ExercicioProps {
@@ -41,6 +43,10 @@ interface VideoaulaModuloProps extends VideoaulaProps {
     urlThumbnail: string;
     duracao: number;
     exercicio?: ExercicioProps;
+}
+
+function validarTipoVideoaula(tipo: TipoVideoaula) {
+    return tipo === "GRAVADA" || tipo === "AO_VIVO"
 }
 
 function validarExercicio(exercicio: ExercicioProps) {
@@ -70,6 +76,7 @@ export async function adicionarVideoaulaAoModulo(data: VideoaulaModuloProps) {
         !data.urlThumbnail.trim() ||
         !Number.isInteger(data.duracao) ||
         data.duracao <= 0 ||
+        !validarTipoVideoaula(data.tipo) ||
         (data.exercicio !== undefined && !validarExercicio(data.exercicio))
     ) {
         throw new Error('Dados inválidos para adicionar videoaula ao módulo.');
@@ -84,6 +91,8 @@ export async function adicionarVideoaulaAoModulo(data: VideoaulaModuloProps) {
                 urlThumbnail: data.urlThumbnail,
                 duracao: data.duracao,
                 tags: [],
+                tipo: data.tipo,
+                urlMaterial: data.urlMaterial ?? null,
                 modulo: {
                     connect: {
                         id: data.moduloId
@@ -127,6 +136,7 @@ export async function editarVideoaula(
         !data.titulo.trim() ||
         !data.descricao.trim() ||
         !data.urlVideo.trim() ||
+        !validarTipoVideoaula(data.tipo) ||
         (data.exercicio !== undefined && !validarExercicio(data.exercicio))
     ) {
         throw new Error('Dados inválidos para editar videoaula.');
@@ -141,6 +151,8 @@ export async function editarVideoaula(
                 titulo: data.titulo,
                 descricao: data.descricao,
                 urlVideo: data.urlVideo,
+                tipo: data.tipo,
+                urlMaterial: data.urlMaterial ?? null,
                 ...(data.exercicio && {
                     exercicio: {
                         upsert: {
