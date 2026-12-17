@@ -374,5 +374,5 @@ Configuracao ──── CorSistema[] (CSS Variables dinâmicas do tema)
 ---
 
 <p align="center">
-  <strong>DG — Elevando o padrão da educação online com tecnologia de ponta e design premium.</strong>
+  <strong>DG Redação — Elevando o padrão da educação online com tecnologia de ponta e design premium.</strong>
 </p>
