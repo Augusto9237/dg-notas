@@ -132,4 +132,4 @@ Acesse `http://localhost:3000` e veja a mágica acontecer.
 
 ---
 
-**DG - Elevando o padrão da educação online com tecnologia e design de ponta.**
+**DG  Redação - Elevando o padrão da educação online com tecnologia e design de ponta.**
